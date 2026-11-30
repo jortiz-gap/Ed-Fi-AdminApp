@@ -14,6 +14,17 @@ export const CERT_RUN_STATUS = {
 } as const;
 export type CertRunStatus = (typeof CERT_RUN_STATUS)[keyof typeof CERT_RUN_STATUS];
 
+/** How each run status reads in the UI. Keep next to CERT_RUN_STATUS so a rename or removal fails to compile here. */
+export const CERT_RUN_STATUS_LABELS: Record<CertRunStatus, string> = {
+  [CERT_RUN_STATUS.DRAFT]: 'Draft',
+  [CERT_RUN_STATUS.READY_FOR_REVIEW]: 'Ready for review',
+  [CERT_RUN_STATUS.IN_REVIEW]: 'In review',
+  [CERT_RUN_STATUS.CHANGES_REQUESTED]: 'Changes requested',
+  [CERT_RUN_STATUS.READY_FOR_REVIEW_WITH_CHANGES]: 'Ready for review with new changes',
+  [CERT_RUN_STATUS.APPROVED]: 'Approved',
+  [CERT_RUN_STATUS.REJECTED]: 'Rejected',
+};
+
 export const CERT_MODEL = { sis: 'SIS', mtss: 'MTSS', assessments: 'ASSESSMENTS' } as const;
 export type CertModel = (typeof CERT_MODEL)[keyof typeof CERT_MODEL];
 
@@ -52,14 +63,15 @@ export const CERT_RUN_TRANSITIONS: Record<CertRunStatus, readonly CertRunStatus[
 export const canTransitionRun = (from: CertRunStatus, to: CertRunStatus): boolean =>
   CERT_RUN_TRANSITIONS[from].includes(to);
 
-const REVIEW_QUEUE_STATUSES: readonly CertRunStatus[] = [
+/** The statuses a run waits in for a reviewer to pick it up. */
+export const CERT_REVIEW_QUEUE_STATUSES: readonly CertRunStatus[] = [
   CERT_RUN_STATUS.READY_FOR_REVIEW,
   CERT_RUN_STATUS.READY_FOR_REVIEW_WITH_CHANGES,
 ];
 
 /** The status Send to Review moves a run to, or null when it can't be sent from `from`. */
 export const sendToReviewStatus = (from: CertRunStatus): CertRunStatus | null =>
-  CERT_RUN_TRANSITIONS[from].find((to) => REVIEW_QUEUE_STATUSES.includes(to)) ?? null;
+  CERT_RUN_TRANSITIONS[from].find((to) => CERT_REVIEW_QUEUE_STATUSES.includes(to)) ?? null;
 
 /** Why a run can't be sent to review yet; the API's refusal and the Scenarios page's note. */
 export const CERT_NOT_ALL_SCENARIOS_COMPLETED =
